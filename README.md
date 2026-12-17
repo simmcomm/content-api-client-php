@@ -1,10 +1,25 @@
 Flowly Content API Client
 =========================
 
+PHP client for the Flowly Content API. Requests are validated before they are sent, and responses are
+deserialized into typed objects. The request and response classes come from
+[`simmcomm/content-api-common`](https://github.com/simmcomm/content-api-common), which the API server uses too.
+`CachingContentApiClient` wraps the client with any Symfony cache.
+
+# Versions
+
+| Branch | Release | PHP   | Symfony            | content-api-common          |
+|--------|---------|-------|--------------------|-----------------------------|
+| `1.x`  | 1.x     | ≥ 8.1 | 6.4, 7.4, 8.x      | 2.x (PHP attributes)        |
+| `0.x`  | 0.13.x  | ≥ 7.4 | 5.4, 6.4           | 1.x (Doctrine annotations)  |
+
+`0.x` exists for PHP 7.4 consumers (e.g. WordPress portals) and only receives fixes.
+
 # Installation
 
 ```
-composer require simmcomm/content-api-client
+composer require simmcomm/content-api-client:^1.0    # 1.x
+composer require simmcomm/content-api-client:^0.13   # 0.x
 ```
 
 # Usage
@@ -16,10 +31,11 @@ require __DIR__ . '/vendor/autoload.php';
 use Flowly\Content\ContentApiClient;
 
 // $access and $secret are from Flowly app API keys module
-$client = new ContentApiClient($access, $secret);
+// $portalIdentification is sent as X-Portal-Id header (e.g. the portal's domain)
+$client = new ContentApiClient($access, $secret, $portalIdentification);
 
 // it is possible to inject instance of
-// Symfony\Contracts\HttpClient\HttpClientInterface as third parameter for
+// Symfony\Contracts\HttpClient\HttpClientInterface as fourth parameter for
 // custom initialization
 
 // all request arguments and responses are mapped to their class

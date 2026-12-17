@@ -62,10 +62,7 @@ class ContentApiClient implements ContentApiClientInterface
         $this->setLogger(new NullLogger());
 
         $this->serializer = self::createSerializer();
-        $this->validator = Validation::createValidatorBuilder()
-            ->addDefaultDoctrineAnnotationReader()
-            ->enableAnnotationMapping(true)
-            ->getValidator();
+        $this->validator = self::createValidator();
 
         if ($portalIdentification === null) {
             @trigger_error('Argument $portalIdentification will be required in next version, value must be set.', E_USER_DEPRECATED);
@@ -194,6 +191,22 @@ class ContentApiClient implements ContentApiClientInterface
         $objectNormalizer = new ObjectNormalizer(null, null, $propertyAccessor, $propertyInfoExtractor);
 
         return new Serializer([new SceneLinkDenormalizer(), $objectNormalizer, new ArrayDenormalizer()], [new JsonEncoder()]);
+    }
+
+    private static function createValidator(): ValidatorInterface
+    {
+        $builder = Validation::createValidatorBuilder();
+
+        if (method_exists($builder, 'enableAttributeMapping')) {
+            // symfony/validator 6.4
+            $builder->enableAttributeMapping();
+        } else {
+            // symfony/validator 5.4
+            $builder->enableAnnotationMapping(true);
+        }
+
+        // content-api-common 1.x constraints are docblock annotations, only read through the doctrine reader
+        return $builder->addDefaultDoctrineAnnotationReader()->getValidator();
     }
 
     private function validateRequest(object $request): ?UnexpectedValueException

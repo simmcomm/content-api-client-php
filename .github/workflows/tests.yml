@@ -1,32 +1,55 @@
 name: Unit Tests
 
-on: [ push ]
+on:
+  push:
+    branches: [ '[0-9]+.x' ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   tests:
-    name: Unit Tests
+    name: PHP ${{ matrix.php }} / Symfony ${{ matrix.symfony }} (${{ matrix.deps }})
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        php: [ '7.4', '8.0', '8.1', '8.2', '8.3' ]
+        php: [ '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5' ]
+        symfony: [ '5.4', '6.4' ]
+        deps: [ 'highest' ]
+        exclude:
+          # symfony 6.4 requires PHP 8.1
+          - { php: '7.4', symfony: '6.4' }
+          - { php: '8.0', symfony: '6.4' }
+        include:
+          # oldest allowed version of every dependency
+          - { php: '7.4', symfony: '5.4', deps: 'lowest' }
 
     steps:
       - uses: actions/checkout@v7
 
-      - uses: php-actions/composer@v6
+      - uses: shivammathur/setup-php@v2
         with:
-          php_version: "${{ matrix.php }}"
+          php-version: ${{ matrix.php }}
+          coverage: ${{ matrix.php == '8.5' && 'pcov' || 'none' }}
 
-      - name: Parse PHPUnit version
-        run: echo "PHPUNIT_VERSION=$(composer show phpunit/phpunit --no-interaction --format json | jq -r .versions[0])" >> $GITHUB_ENV
+      - name: Validate composer.json
+        run: composer validate --strict --no-check-lock
 
-      - name: PHPUnit (php-actions)
-        uses: php-actions/phpunit@v4
-        with:
-          version: ${{ env.PHPUNIT_VERSION }}
-          php_extensions: xdebug
-          php_version: "${{ matrix.php }}"
-          args: --coverage-text
-        env:
-          XDEBUG_MODE: coverage
+      # all symfony components on the same major, so a mix can't hide incompatibilities
+      - name: Install dependencies
+        run: >
+          composer update --no-interaction --no-progress
+          --with "symfony/validator:${{ matrix.symfony }}.*"
+          --with "symfony/serializer:${{ matrix.symfony }}.*"
+          --with "symfony/property-info:${{ matrix.symfony }}.*"
+          --with "symfony/property-access:${{ matrix.symfony }}.*"
+          --with "symfony/http-client:${{ matrix.symfony }}.*"
+          --with "symfony/cache:${{ matrix.symfony }}.*"
+          ${{ matrix.deps == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit ${{ matrix.php == '8.5' && '--coverage-text' || '' }}

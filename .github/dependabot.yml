@@ -1,7 +1,6 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://help.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+# Dependabot reads this file from the default branch only, so every entry is repeated per maintained branch.
+# Keep this file identical on all branches.
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 
 version: 2
 updates:
@@ -10,7 +9,30 @@ updates:
     schedule:
       interval: "daily"
     versioning-strategy: "widen"
+    target-branch: "1.x"
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    versioning-strategy: "widen"
+    target-branch: "0.x"
+    ignore:
+      # Doctrine annotation support ends with symfony 6.4
+      - dependency-name: "symfony/validator"
+        versions: [ ">=7.0" ]
+      - dependency-name: "symfony/serializer"
+        versions: [ ">=7.0" ]
+      - dependency-name: "symfony/property-info"
+        versions: [ ">=7.0" ]
+      - dependency-name: "simmcomm/content-api-common"
+        versions: [ ">=2.0" ]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "daily"
+    target-branch: "1.x"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    target-branch: "0.x"
