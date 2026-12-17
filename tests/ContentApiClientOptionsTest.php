@@ -3,7 +3,9 @@
 namespace Flowly\Content\ApiClientTest;
 
 use Flowly\Content\ContentApiClient;
+use Flowly\Content\SceneLinkDenormalizer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -12,6 +14,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
  * Constructor arguments and settings that {@see ContentApiClientTest} doesn't vary.
  */
 #[CoversClass(ContentApiClient::class)]
+#[UsesClass(SceneLinkDenormalizer::class)]
 class ContentApiClientOptionsTest extends TestCase
 {
     public function testDevUsesStagingEndpoint(): void
