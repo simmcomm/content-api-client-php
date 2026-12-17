@@ -2,27 +2,31 @@
 
 namespace Flowly\Content\ApiClientTest;
 
+use Flowly\Content\ContentApiClient;
 use Flowly\Content\Request\GetSceneRequest;
+use Flowly\Content\Request\GetSceneSuggestRequest;
 use Flowly\Content\Request\GetScenesLandingRequest;
 use Flowly\Content\Request\GetScenesRequest;
-use Flowly\Content\Request\GetSceneSuggestRequest;
 use Flowly\Content\Request\PostRatingRequest;
+use Flowly\Content\ResponseAuthAliasPostProcessor;
 use Flowly\Content\Response\Block;
 use Flowly\Content\Response\Descriptor;
 use Flowly\Content\Response\GetScenesResponse;
 use Flowly\Content\Response\Scene;
 use Flowly\Content\Response\Videos;
+use Flowly\Content\SceneLinkDenormalizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * Runs every public client method against recorded API responses and checks both the request that was sent and
  * the fully deserialized response. {@see CachingContentApiClientTest} runs the same tests through the cache.
- *
- * @covers \Flowly\Content\ContentApiClient
- * @covers \Flowly\Content\SceneLinkDenormalizer
- * @covers \Flowly\Content\ResponseAuthAliasPostProcessor
  */
+#[CoversClass(ContentApiClient::class)]
+#[CoversClass(SceneLinkDenormalizer::class)]
+#[CoversClass(ResponseAuthAliasPostProcessor::class)]
 class ContentApiClientTest extends TestCase
 {
     use ClientFactoryTrait;
@@ -46,7 +50,6 @@ class ContentApiClientTest extends TestCase
         self::assertNull($response->error);
         self::assertSame($expected['count'], $response->count);
         self::assertSame($expected['scenes'], $response->scenes);
-        self::assertContainsOnly('string', $response->scenes);
     }
 
     public function testGetScene(): void
@@ -78,7 +81,7 @@ class ContentApiClientTest extends TestCase
         $expected = MockResponseLoader::expected('getLanding.json', 'TESTING');
         self::assertNull($response->error);
         self::assertCount(count($expected['blocks']), $response->blocks);
-        self::assertContainsOnly(Block::class, $response->blocks);
+        self::assertContainsOnlyInstancesOf(Block::class, $response->blocks);
 
         foreach ($expected['blocks'] as $i => $block) {
             self::assertSame($block['description'], $response->blocks[$i]->description);
@@ -96,7 +99,7 @@ class ContentApiClientTest extends TestCase
         $this->assertRequest('GET', MockResponseLoader::URL_ACTORS);
         $expected = MockResponseLoader::expected('getActors.json', 'TESTING');
         self::assertNull($response->error);
-        self::assertContainsOnly(Descriptor::class, $response->actors);
+        self::assertContainsOnlyInstancesOf(Descriptor::class, $response->actors);
         self::assertSame($expected['actors'], self::toArray($response->actors));
     }
 
@@ -107,7 +110,7 @@ class ContentApiClientTest extends TestCase
         $this->assertRequest('GET', MockResponseLoader::URL_CATEGORIES);
         $expected = MockResponseLoader::expected('getCategories.json', 'TESTING');
         self::assertNull($response->error);
-        self::assertContainsOnly(Descriptor::class, $response->categories);
+        self::assertContainsOnlyInstancesOf(Descriptor::class, $response->categories);
         self::assertSame($expected['categories'], self::toArray($response->categories));
     }
 
@@ -145,9 +148,7 @@ class ContentApiClientTest extends TestCase
         self::assertSame([], $response->scenes);
     }
 
-    /**
-     * @dataProvider provideRequestMethods
-     */
+    #[DataProvider('provideRequestMethods')]
     public function testRequestWithoutAuthAliasIsRejected(callable $call): void
     {
         $client = $this->createClient(null);
@@ -196,10 +197,7 @@ class ContentApiClientTest extends TestCase
         }
     }
 
-    /**
-     * @param mixed $actual
-     */
-    protected static function assertScene(array $expected, $actual): void
+    protected static function assertScene(array $expected, mixed $actual): void
     {
         self::assertInstanceOf(Scene::class, $actual);
         self::assertInstanceOf(Videos::class, $actual->videos);
@@ -208,10 +206,7 @@ class ContentApiClientTest extends TestCase
         self::assertStringNotContainsString('{{authalias}}', json_encode($actual));
     }
 
-    /**
-     * @param object|array $value
-     */
-    protected static function toArray($value): array
+    protected static function toArray(object|array $value): array
     {
         return json_decode(json_encode($value), true);
     }

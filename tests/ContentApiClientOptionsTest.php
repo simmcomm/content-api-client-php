@@ -3,29 +3,17 @@
 namespace Flowly\Content\ApiClientTest;
 
 use Flowly\Content\ContentApiClient;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 
 /**
  * Constructor arguments and settings that {@see ContentApiClientTest} doesn't vary.
- *
- * @covers \Flowly\Content\ContentApiClient
  */
+#[CoversClass(ContentApiClient::class)]
 class ContentApiClientOptionsTest extends TestCase
 {
-    private array $server;
-
-    protected function setUp(): void
-    {
-        $this->server = $_SERVER;
-    }
-
-    protected function tearDown(): void
-    {
-        $_SERVER = $this->server;
-    }
-
     public function testDevUsesStagingEndpoint(): void
     {
         $responses = new MockResponseLoader();
@@ -41,29 +29,13 @@ class ContentApiClientOptionsTest extends TestCase
         self::assertSame('https://api-staging-content.flowly.com/actors', $responses->requests[0]['url']);
     }
 
-    public function testMissingPortalIdentificationIsDeprecatedAndFallsBackToHttpHost(): void
+    public function testPortalIdentificationIsSentAsHeader(): void
     {
-        $_SERVER['HTTP_HOST'] = 'portal.example';
         $responses = new MockResponseLoader();
-
-        $deprecations = [];
-        set_error_handler(static function (int $level, string $message) use (&$deprecations) {
-            $deprecations[] = [$level, $message];
-
-            return true;
-        });
-        try {
-            $client = new ContentApiClient('access', 'secret', null, new MockHttpClient($responses));
-        } finally {
-            restore_error_handler();
-        }
-
-        // other deprecations (e.g. from symfony/validator) depend on the installed versions
-        $deprecations = array_values(array_filter($deprecations, static fn(array $d) => strpos($d[1], '$portalIdentification') !== false));
-        self::assertCount(1, $deprecations);
-        self::assertSame(E_USER_DEPRECATED, $deprecations[0][0]);
+        $client = new ContentApiClient('access', 'secret', 'portal.example', new MockHttpClient($responses));
 
         $client->setAuthAlias('TESTING')->getActors();
+
         self::assertSame(['X-Portal-Id: portal.example'], $responses->requests[0]['options']['normalized_headers']['x-portal-id']);
     }
 

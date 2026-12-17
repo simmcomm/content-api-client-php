@@ -35,8 +35,6 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use UnexpectedValueException;
 
-use const E_USER_DEPRECATED;
-
 class ContentApiClient implements ContentApiClientInterface
 {
     use LoggerAwareTrait;
@@ -53,7 +51,7 @@ class ContentApiClient implements ContentApiClientInterface
     private ResponseAuthAliasPostProcessor $authAliasPostProcessor;
     private bool $authAliasPostProcessingEnabled = true;
 
-    public function __construct(string $access, string $secret, ?string $portalIdentification = null, ?HttpClientInterface $http = null, bool $dev = false)
+    public function __construct(string $access, string $secret, string $portalIdentification, ?HttpClientInterface $http = null, bool $dev = false)
     {
         $this->http = $http ?? HttpClient::create();
         $this->access = $access;
@@ -64,19 +62,7 @@ class ContentApiClient implements ContentApiClientInterface
         $this->serializer = self::createSerializer();
         $this->validator = self::createValidator();
 
-        if ($portalIdentification === null) {
-            @trigger_error('Argument $portalIdentification will be required in next version, value must be set.', E_USER_DEPRECATED);
-        }
-
-        $this->portalIdentification ??= $portalIdentification
-            ?? $_SERVER['HTTP_HOST']
-            ?? $_SERVER['SERVER_NAME']
-            ?? sprintf(
-                '%s@%s[%s]',
-                $_SERVER['USER'],
-                gethostname(),
-                $_SERVER['PWD'] . '/' . $_SERVER['SCRIPT_NAME']
-            );
+        $this->portalIdentification = $portalIdentification;
 
         $this->authAliasPostProcessor = new ResponseAuthAliasPostProcessor();
     }
@@ -195,18 +181,7 @@ class ContentApiClient implements ContentApiClientInterface
 
     private static function createValidator(): ValidatorInterface
     {
-        $builder = Validation::createValidatorBuilder();
-
-        if (method_exists($builder, 'enableAttributeMapping')) {
-            // symfony/validator 6.4
-            $builder->enableAttributeMapping();
-        } else {
-            // symfony/validator 5.4
-            $builder->enableAnnotationMapping(true);
-        }
-
-        // content-api-common 1.x constraints are docblock annotations, only read through the doctrine reader
-        return $builder->addDefaultDoctrineAnnotationReader()->getValidator();
+        return Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
     }
 
     private function validateRequest(object $request): ?UnexpectedValueException

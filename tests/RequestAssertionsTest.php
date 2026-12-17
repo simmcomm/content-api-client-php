@@ -2,27 +2,27 @@
 
 namespace Flowly\Content\ApiClientTest;
 
+use Flowly\Content\ContentApiClient;
 use Flowly\Content\ContentApiClientInterface;
 use Flowly\Content\Request\GetSceneRequest;
+use Flowly\Content\Request\GetSceneSuggestRequest;
 use Flowly\Content\Request\GetScenesLandingRequest;
 use Flowly\Content\Request\GetScenesRequest;
-use Flowly\Content\Request\GetSceneSuggestRequest;
 use Flowly\Content\Request\PostRatingRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * Invalid requests are rejected with the first constraint violation's message, before anything is sent.
- *
- * @covers \Flowly\Content\ContentApiClient
  */
+#[CoversClass(ContentApiClient::class)]
 class RequestAssertionsTest extends TestCase
 {
     use ClientFactoryTrait;
 
-    /**
-     * @dataProvider provideInvalidRequests
-     */
+    #[DataProvider('provideInvalidRequests')]
     public function testInvalidRequestIsRejected(callable $call, string $message): void
     {
         $client = $this->createClient();

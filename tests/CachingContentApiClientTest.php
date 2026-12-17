@@ -3,22 +3,26 @@
 namespace Flowly\Content\ApiClientTest;
 
 use Flowly\Content\CachingContentApiClient;
+use Flowly\Content\ContentApiClient;
 use Flowly\Content\ContentApiClientInterface;
 use Flowly\Content\Request\GetSceneRequest;
+use Flowly\Content\Request\GetSceneSuggestRequest;
 use Flowly\Content\Request\GetScenesLandingRequest;
 use Flowly\Content\Request\GetScenesRequest;
-use Flowly\Content\Request\GetSceneSuggestRequest;
 use Flowly\Content\Request\PostRatingRequest;
+use Flowly\Content\ResponseAuthAliasPostProcessor;
+use Flowly\Content\SceneLinkDenormalizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 /**
  * Runs all of {@see ContentApiClientTest} through the cache, plus cache-specific tests.
- *
- * @covers \Flowly\Content\ContentApiClient
- * @covers \Flowly\Content\CachingContentApiClient
- * @covers \Flowly\Content\SceneLinkDenormalizer
- * @covers \Flowly\Content\ResponseAuthAliasPostProcessor
  */
+#[CoversClass(ContentApiClient::class)]
+#[CoversClass(CachingContentApiClient::class)]
+#[CoversClass(SceneLinkDenormalizer::class)]
+#[CoversClass(ResponseAuthAliasPostProcessor::class)]
 class CachingContentApiClientTest extends ContentApiClientTest
 {
     protected function createClient(?string $authAlias = 'TESTING'): ContentApiClientInterface
@@ -26,9 +30,7 @@ class CachingContentApiClientTest extends ContentApiClientTest
         return new CachingContentApiClient(parent::createClient($authAlias), new ArrayAdapter());
     }
 
-    /**
-     * @dataProvider provideCachedMethods
-     */
+    #[DataProvider('provideCachedMethods')]
     public function testRepeatedCallIsServedFromCache(callable $call): void
     {
         $client = $this->createClient();

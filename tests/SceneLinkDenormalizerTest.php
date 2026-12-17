@@ -5,19 +5,15 @@ namespace Flowly\Content\ApiClientTest;
 use Flowly\Content\Response\Descriptor;
 use Flowly\Content\Response\Scene;
 use Flowly\Content\SceneLinkDenormalizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Flowly\Content\SceneLinkDenormalizer
- */
+#[CoversClass(SceneLinkDenormalizer::class)]
 class SceneLinkDenormalizerTest extends TestCase
 {
-    /**
-     * @dataProvider provideSupports
-     *
-     * @param mixed $data
-     */
-    public function testSupportsOnlySceneLinks($data, string $type, bool $expected): void
+    #[DataProvider('provideSupports')]
+    public function testSupportsOnlySceneLinks(mixed $data, string $type, bool $expected): void
     {
         self::assertSame($expected, (new SceneLinkDenormalizer())->supportsDenormalization($data, $type, 'json'));
     }
