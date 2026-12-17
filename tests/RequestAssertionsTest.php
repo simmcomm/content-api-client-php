@@ -1,51 +1,75 @@
 <?php
 
-
 namespace Flowly\Content\ApiClientTest;
 
-
+use Flowly\Content\ContentApiClientInterface;
 use Flowly\Content\Request\GetSceneRequest;
 use Flowly\Content\Request\GetScenesLandingRequest;
 use Flowly\Content\Request\GetScenesRequest;
+use Flowly\Content\Request\GetSceneSuggestRequest;
+use Flowly\Content\Request\PostRatingRequest;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
+ * Invalid requests are rejected with the first constraint violation's message, before anything is sent.
+ *
  * @covers \Flowly\Content\ContentApiClient
  */
 class RequestAssertionsTest extends TestCase
 {
     use ClientFactoryTrait;
 
-    public function testGetScenesInvalidRequest(): void
+    /**
+     * @dataProvider provideInvalidRequests
+     */
+    public function testInvalidRequestIsRejected(callable $call, string $message): void
     {
         $client = $this->createClient();
-        $request = new GetScenesRequest();
-        $request->setLimit(-1);
 
+        try {
+            $call($client);
+            self::fail('Expected UnexpectedValueException');
+        } catch (UnexpectedValueException $e) {
+            self::assertSame($message, $e->getMessage());
+        }
 
-        $this->expectException(UnexpectedValueException::class);
-        $client->getScenes($request);
+        self::assertSame([], $this->responses->requests);
     }
 
-    public function testGetSceneInvalidRequest()
+    public static function provideInvalidRequests(): iterable
     {
-        $client = $this->createClient();
-        $request = new GetSceneRequest('9fe133b0-daf3-49ab-a1db-dec10d038458');
+        $id = MockResponseLoader::SCENE_ID;
 
-        $request->setImageResolution(666);
-        $this->expectException(UnexpectedValueException::class);
-        $client->getScene($request);
+        yield 'getScenes limit' => [
+            static fn(ContentApiClientInterface $c) => $c->getScenes((new GetScenesRequest())->setLimit(-1)),
+            "Query parameter 'limit' must be positive.",
+        ];
+        yield 'getScene id' => [
+            static fn(ContentApiClientInterface $c) => $c->getScene(new GetSceneRequest('not-a-uuid')),
+            "Parameter 'id' must be valid uuid.",
+        ];
+        yield 'getScenesSuggest id' => [
+            static fn(ContentApiClientInterface $c) => $c->getScenesSuggest(new GetSceneSuggestRequest('not-a-uuid')),
+            "Parameter 'id' must be valid uuid.",
+        ];
+        yield 'getScenesLanding blockSize' => [
+            static fn(ContentApiClientInterface $c) => $c->getScenesLanding((new GetScenesLandingRequest())->setBlockSize(-1)),
+            "Query parameter 'blockSize' must be in range from 1 to 30.",
+        ];
+        yield 'submitRating rating' => [
+            static fn(ContentApiClientInterface $c) => $c->submitRating(new PostRatingRequest('scene', 'user-1', $id, 9)),
+            "Parameter 'rating' must be <= 5.",
+        ];
     }
 
-    public function testGetSceneLandingInvalidRequest()
+    public function testInvalidResolutionIsRejected(): void
     {
         $client = $this->createClient();
-        $request = new GetScenesLandingRequest();
 
-        $request->setBlockSize(-1);
         $this->expectException(UnexpectedValueException::class);
-        $client->getScenesLanding($request);
+        $this->expectExceptionMessage('imageResolution');
 
+        $client->getScene((new GetSceneRequest(MockResponseLoader::SCENE_ID))->setImageResolution(666));
     }
 }

@@ -8,13 +8,18 @@ use Symfony\Component\HttpClient\MockHttpClient;
 
 trait ClientFactoryTrait
 {
-    protected function createClient(): ContentApiClientInterface
+    protected MockResponseLoader $responses;
+
+    protected function createClient(?string $authAlias = 'TESTING'): ContentApiClientInterface
     {
-        $httpClient = new MockHttpClient(new MockResponseLoader());
+        $this->responses = new MockResponseLoader();
 
-        $client = new ContentApiClient('', '', null, $httpClient);
+        $client = new ContentApiClient('access', 'secret', 'portal.test', new MockHttpClient($this->responses));
 
-        return $client->setAuthAlias('TESTING');
+        if ($authAlias !== null) {
+            $client->setAuthAlias($authAlias);
+        }
+
+        return $client;
     }
-
 }
