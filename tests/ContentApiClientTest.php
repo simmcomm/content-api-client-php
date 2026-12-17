@@ -125,6 +125,23 @@ class ContentApiClientTest extends TestCase
         self::assertNull($response->error);
     }
 
+    /**
+     * orderDir is only sent when it was set, otherwise the server's default for orderBy applies.
+     */
+    public function testOrderDirIsOnlySentWhenSet(): void
+    {
+        $client = $this->createClient();
+        $byName = MockResponseLoader::ENDPOINT . '/scenes?offset=0&limit=25&rating=%3E%3D1.0%20%3C%3D10.0&orderBy=name&links=0&videoResolution=1080&imageResolution=1080';
+        $byNameDesc = MockResponseLoader::ENDPOINT . '/scenes?offset=0&limit=25&rating=%3E%3D1.0%20%3C%3D10.0&orderBy=name&orderDir=desc&links=0&videoResolution=1080&imageResolution=1080';
+        $this->responses->respondWith('GET', $byName, '{"error":null,"count":0,"scenes":[]}', 200);
+        $this->responses->respondWith('GET', $byNameDesc, '{"error":null,"count":0,"scenes":[]}', 200);
+
+        $client->getScenes((new GetScenesRequest())->setOrderBy('name'));
+        $client->getScenes((new GetScenesRequest())->setOrderBy('name')->setOrderDir('desc'));
+
+        self::assertSame([$byName, $byNameDesc], array_column($this->responses->requests, 'url'));
+    }
+
     public function testRequestHeaders(): void
     {
         $this->createClient()->getActors();

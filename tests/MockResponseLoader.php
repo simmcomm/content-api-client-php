@@ -16,11 +16,11 @@ class MockResponseLoader
     public const ENDPOINT = 'https://api-content.flowly.com';
     public const SCENE_ID = '9fe133b0-daf3-49ab-a1db-dec10d038458';
 
-    public const URL_SCENES = self::ENDPOINT . '/scenes?offset=0&limit=25&rating=%3E%3D1.0%20%3C%3D10.0&orderBy=added&orderDir=desc&links=0&videoResolution=1080&imageResolution=1080';
-    public const URL_SCENES_LINKS = self::ENDPOINT . '/scenes?offset=0&limit=25&rating=%3E%3D1.0%20%3C%3D10.0&orderBy=added&orderDir=desc&links=1&videoResolution=1080&imageResolution=1080';
+    public const URL_SCENES = self::ENDPOINT . '/scenes?offset=0&limit=25&rating=%3E%3D1.0%20%3C%3D10.0&orderBy=added&links=0&videoResolution=1080&imageResolution=1080';
+    public const URL_SCENES_LINKS = self::ENDPOINT . '/scenes?offset=0&limit=25&rating=%3E%3D1.0%20%3C%3D10.0&orderBy=added&links=1&videoResolution=1080&imageResolution=1080';
     public const URL_SCENE = self::ENDPOINT . '/scenes/' . self::SCENE_ID . '?imageResolution=1080&videoResolution=1080';
-    public const URL_SUGGEST = self::ENDPOINT . '/scenes/' . self::SCENE_ID . '/suggest?minCount=0&limit=25&orderBy=added&orderDir=desc&links=0&videoResolution=1080&imageResolution=1080';
-    public const URL_LANDING = self::ENDPOINT . '/scenes/landing?blockSize=25&blacklistedIncluded=0&orderBy=added&orderDir=desc&links=0&videoResolution=1080&imageResolution=1080';
+    public const URL_SUGGEST = self::ENDPOINT . '/scenes/' . self::SCENE_ID . '/suggest?minCount=0&limit=25&orderBy=added&links=0&videoResolution=1080&imageResolution=1080';
+    public const URL_LANDING = self::ENDPOINT . '/scenes/landing?blockSize=25&blacklistedIncluded=0&orderBy=added&links=0&videoResolution=1080&imageResolution=1080';
     public const URL_ACTORS = self::ENDPOINT . '/actors';
     public const URL_CATEGORIES = self::ENDPOINT . '/categories';
     public const URL_RATING = self::ENDPOINT . '/rating/scene/user-1/' . self::SCENE_ID;
