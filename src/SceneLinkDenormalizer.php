@@ -10,12 +10,12 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
  */
 class SceneLinkDenormalizer implements DenormalizerInterface
 {
-    public function denormalize($data, string $type, string $format = null, array $context = [])
+    public function denormalize($data, string $type, ?string $format = null, array $context = [])
     {
         return $data;
     }
 
-    public function supportsDenormalization($data, string $type, string $format = null): bool
+    public function supportsDenormalization($data, string $type, ?string $format = null): bool
     {
         return is_string($data) && $type === Scene::class;
     }
