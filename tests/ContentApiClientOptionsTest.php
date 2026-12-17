@@ -11,6 +11,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
  * Constructor arguments and settings that {@see ContentApiClientTest} doesn't vary.
  *
  * @covers \Flowly\Content\ContentApiClient
+ * @uses \Flowly\Content\SceneLinkDenormalizer
  */
 class ContentApiClientOptionsTest extends TestCase
 {
